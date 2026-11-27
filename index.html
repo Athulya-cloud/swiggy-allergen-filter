@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allergen Filter for Swiggy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* One idea per slide. Dark gallery ground; screens carry the story, dashed callouts explain them. */
+:root{
+  --ground:#161514; --ground-2:#201E1C; --text:#F2EEE9; --text-2:#B9B2AA; --line:#34302C;
+  --accent:#FC8019; --accent-text:#FF9A45;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"Figtree",-apple-system,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--ground);color:var(--text);font:18px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:#161514}
+img{max-width:100%;display:block}
+a{color:var(--accent-text);text-underline-offset:3px}
+a:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+p{margin:0 0 16px;max-width:56ch;color:var(--text-2)}
+h1,h2,h3{font-family:var(--display);font-stretch:85%;margin:0;color:var(--text);text-wrap:balance}
+h1{font-size:clamp(52px,8vw,112px);line-height:.98;font-weight:800;letter-spacing:-.025em;max-width:12ch}
+h2{font-size:clamp(36px,4.6vw,62px);line-height:1.05;font-weight:800;letter-spacing:-.02em;max-width:18ch;margin-bottom:22px}
+h3{font-size:21px;line-height:1.3;font-weight:700;margin-bottom:4px}
+
+.page{max-width:1240px;margin:0 auto;padding:0 max(20px,4vw)}
+.slide{padding:clamp(96px,13vw,170px) 0;border-top:1px solid var(--line)}
+.lead{font-size:clamp(20px,2vw,24px);line-height:1.45;color:var(--text);max-width:40ch}
+.src{font-size:14px;color:var(--text-2)}
+.src a{color:var(--text-2)}
+.stack{display:flex;flex-direction:column;margin-top:28px;max-width:760px}
+.row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;padding:18px 0;border-top:1px solid var(--line)}
+.row b{font-weight:600;color:var(--text)}
+.row p{margin:0}
+.row.pick b{color:var(--accent-text)}
+
+/* hero */
+.hero{border-top:0;padding-top:clamp(80px,12vw,150px)}
+.hero .lead{margin-top:28px}
+.ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
+.btn{display:inline-flex;align-items:center;height:52px;padding:0 24px;border-radius:999px;font-weight:600;font-size:17px;text-decoration:none}
+.btn.primary{background:var(--accent);color:#161514}
+.btn.primary:hover{background:#FF9433}
+.btn.ghost{border:1px solid var(--line);color:var(--text)}
+.btn.ghost:hover{border-color:var(--text-2)}
+.meta{display:flex;flex-wrap:wrap;gap:16px 48px;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:16px}
+.meta div{display:flex;flex-direction:column}
+.meta span{color:var(--text-2);font-size:14px}
+
+/* annotated screens: dashed leader from a dot on the screen to a label beside it */
+.annos{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:24px 0;margin-top:64px}
+.ph{position:relative;width:280px;margin:0 220px}
+.ph img{width:100%;border-radius:26px}
+.co{position:absolute;top:var(--y);height:0}
+.co::before{content:"";position:absolute;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--ground)}
+.co i{position:absolute;top:0;border-top:2px dashed var(--accent)}
+.co em{position:absolute;top:0;transform:translateY(-50%);width:190px;font-style:normal;font-size:15.5px;line-height:1.35;color:var(--text)}
+.co.r{left:var(--x);right:-210px}
+.co.r::before{left:-6px}
+.co.r i{left:0;right:198px}
+.co.r em{right:0;text-align:left}
+.co.l{right:calc(100% - var(--x));left:-210px}
+.co.l::before{right:-6px}
+.co.l i{right:0;left:198px}
+.co.l em{left:0;text-align:right}
+.pair .ph{margin:0 48px 0 210px}
+.pair .ph + .ph{margin:0 210px 0 48px}
+
+.quote{font-family:var(--display);font-stretch:85%;font-weight:700;font-size:clamp(28px,3.2vw,42px);line-height:1.25;color:var(--text);max-width:26ch;margin:8px 0 14px}
+.quote-by{font-size:15px;color:var(--text-2)}
+.say{font-family:var(--display);font-stretch:85%;font-weight:700;font-size:clamp(28px,3.2vw,42px);line-height:1.25;color:var(--text);max-width:24ch;margin:0 0 24px}
+.say em{font-style:normal;color:var(--accent-text)}
+
+.journey{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;counter-reset:s}
+.journey li{counter-increment:s;background:var(--ground-2);padding:22px 18px 26px;font-size:16px;line-height:1.4;color:var(--text)}
+.journey li::before{content:counter(s);display:block;font-family:var(--display);font-weight:800;font-size:28px;color:var(--text-2);margin-bottom:10px}
+.journey li.hurt{background:var(--accent);color:#161514}
+.journey li.hurt::before{color:#161514}
+
+.logos{display:inline-flex;align-items:center;gap:16px;background:#fff;border-radius:16px;padding:12px 18px;margin-bottom:24px}
+.logos .sw{height:36px;width:auto}
+.logos .x{color:#6B6560;font-size:20px}
+.pp{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;line-height:1.05;color:#25339A;font-size:15px}
+.pp img{width:46px;height:46px}
+
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:2px;max-width:820px;margin-top:28px}
+.ba div{background:var(--ground-2);padding:22px 24px;font-size:17px;color:var(--text)}
+.ba span{display:block;font-size:14px;color:var(--text-2);margin-bottom:6px}
+.ba .after{background:var(--accent);color:#161514}
+.ba .after span{color:#3A2312}
+
+.tw{overflow-x:auto;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:16px;min-width:640px}
+th,td{text-align:left;padding:16px 16px 16px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--text-2);font-size:14px}
+td{color:var(--text)}
+td.n{font-variant-numeric:tabular-nums;color:var(--text-2)}
+td.score{font-family:var(--display);font-weight:800;font-size:24px}
+tr.win td:first-child,tr.win td.score{color:var(--accent-text)}
+
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:20px}
+.cols p{font-size:16px;margin:0}
+footer{padding:48px 0 72px;border-top:1px solid var(--line)}
+footer p{font-size:14px}
+
+@media (max-width:1100px){
+  .ph,.pair .ph,.pair .ph+.ph{margin:0 auto}
+  .co{position:static;display:block;height:auto;margin-top:12px}
+  .co::before,.co i{display:none}
+  .co em{position:static;transform:none;width:auto;display:block;text-align:left!important;padding-left:14px;border-left:2px dashed var(--accent)}
+  .annos{flex-direction:column;align-items:center;gap:48px}
+}
+@media (max-width:760px){
+  .journey,.cols,.ba{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr;gap:4px}
+}
+.photo{margin:64px 0 0}
+.photo img{width:100%;border-radius:20px}
+.photo figcaption{margin-top:14px;font-size:15px;color:var(--text-2)}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:56px;padding-bottom:110px}
+.ph4{position:relative}
+.ph4 img{width:100%;border-radius:20px}
+.co.d{left:var(--x);top:var(--y);bottom:-26px;width:0;height:auto}
+.co.d::before{left:-6px}
+.co.d i{left:0;top:0;bottom:0;border-top:0;border-left:2px dashed var(--accent)}
+.co.d em{top:calc(100% + 10px);left:0;transform:translateX(-50%);width:210px;text-align:center;font-size:15px}
+.co em b{font-weight:600;color:var(--accent-text)}
+@media (max-width:1100px){.row4{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:0}}
+.app{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--text)}
+.app img{height:20px;width:auto;border-radius:5px}
+.app .sw{height:18px;background:#fff;padding:2px 6px;border-radius:6px}
+.ph img.shot{width:100%;border-radius:20px}
+.b-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:72px 0;margin-top:56px}
+.b-cell{display:flex;align-items:center}
+.b-cell .ph{position:relative;width:260px;flex:none;margin:0}
+.b-cell.l{justify-content:flex-end;padding:0 40px 0 230px}
+.b-cell.r{justify-content:flex-start;padding:0 230px 0 40px}
+.b-cell .co{position:absolute;top:var(--y);height:0}
+.b-cell .co::before{top:-6px}
+.b-cell .co i{position:absolute;top:0;border-top:2px dashed var(--accent)}
+.b-cell .co em{position:absolute;top:0;transform:translateY(-50%);width:200px;font-style:normal;font-size:15px;line-height:1.4;color:var(--text)}
+.b-cell.l .co{right:calc(100% - var(--x));left:-230px}
+.b-cell.l .co::before{right:-6px;left:auto}
+.b-cell.l .co i{right:0;left:212px}
+.b-cell.l .co em{left:0;text-align:right}
+.b-cell.r .co{left:var(--x);right:-230px}
+.b-cell.r .co::before{left:-6px}
+.b-cell.r .co i{left:0;right:212px}
+.b-cell.r .co em{right:0;text-align:left}
+.b-cell .app{position:absolute;top:-34px;left:0}
+.b-cell em b{display:block;color:var(--accent-text);font-weight:600;font-size:14px;margin-bottom:2px}
+@media (max-width:1100px){.b-grid{grid-template-columns:1fr;justify-items:center}.b-cell.l,.b-cell.r{padding:0;justify-content:center}.b-cell .co{position:static}.b-cell .co em{position:static;transform:none;width:auto}}
+.b-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:64px;align-items:center}
+.b-letter p{font-size:21px;line-height:1.6;color:var(--text);max-width:34ch}
+.b-letter .hi{font-size:clamp(40px,4.4vw,56px);line-height:1.1;font-weight:800;max-width:none;margin-bottom:22px}
+.b-print{margin:0;background:#F4F1EC;padding:14px 14px 18px;border-radius:6px;transform:rotate(2deg)}
+.b-print img{border-radius:3px;aspect-ratio:4/3;object-fit:cover}
+.b-print span{display:block;margin-top:12px;font-size:15px;color:#4A4540}
+.b-acts{display:flex;flex-wrap:wrap;gap:22px;align-items:center;margin-top:28px}
+.link{font-weight:600;color:var(--text)}
+.b-meta{margin-top:56px;font-size:15px;color:var(--text-2)}
+@media (max-width:860px){.b-grid{grid-template-columns:1fr}}
+.news{text-align:center}
+.news h2,.news p{margin-left:auto;margin-right:auto}
+.news .logos{margin-bottom:28px}
+.clip{margin:48px auto 56px;max-width:820px;background:#fff;padding:14px 14px 16px;transform:rotate(-1.2deg);box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.clip img{width:100%;border-radius:2px}
+.clip figcaption{margin-top:10px;font-size:14px;color:#5A544C;text-align:left}
+.news .say{max-width:24ch}
+.news2{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:64px;align-items:center}
+.news2 .logos{margin-bottom:28px}
+.news2 .n2h{font-size:clamp(36px,4vw,54px);max-width:17ch}
+.news2 .say{font-size:24px;max-width:24ch;margin:0 0 16px}
+.news2 p{max-width:42ch;font-size:17px}
+.news2 .src{font-size:13px;margin-top:20px}
+.news2 .clip{margin:0;max-width:none}
+@media (max-width:900px){.news2{grid-template-columns:1fr}}
+.load{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px;align-items:center}
+.load h2{max-width:13ch;margin-bottom:18px}
+.load .sub{font-family:var(--display);font-stretch:85%;font-weight:700;font-size:24px;line-height:1.3;color:var(--text);margin:0 0 24px;max-width:22ch}
+.load .sub span{color:var(--accent-text)}
+.load .quote{border-left:3px solid var(--accent);padding-left:18px;font-family:var(--body);font-weight:400;font-size:17px;line-height:1.5;color:var(--text);max-width:36ch;margin-top:8px}
+.load .quote span{display:block;font-size:14px;color:var(--text-2);margin-top:6px}
+.load .note{margin-top:18px;font-size:13px;color:var(--text-2)}
+.line-wrap svg{width:100%;height:auto;display:block;overflow:visible}
+.line-wrap .lbl{font-family:var(--body);font-size:13px;fill:var(--text-2)}
+.line-wrap .hotlbl{font-family:var(--display);font-weight:800;font-size:28px;fill:var(--accent-text)}
+@media (max-width:900px){.load{grid-template-columns:1fr}}
+.who .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
+.who h2{max-width:16ch;margin-bottom:14px}
+.who .lab{font-size:14px;color:var(--text-2);margin:22px 0 2px}
+.who .pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.who .pc{border:1px solid var(--line);border-radius:14px;padding:12px 12px 14px;display:flex;flex-direction:column;gap:4px}
+.who .pc b{font-size:15px;color:var(--text);font-weight:600;line-height:1.25}
+.who .pc span{font-size:13px;line-height:1.35;color:var(--text-2)}
+.who .pc.on{background:var(--accent);border-color:var(--accent)}
+.who .pc.on b,.who .pc.on span{color:#161514}
+.who .rank2{display:flex;flex-direction:column;gap:10px;margin-top:12px;max-width:520px}
+.who .r2{display:grid;grid-template-columns:150px 1fr 96px;align-items:center;gap:14px;font-size:15px;color:var(--text-2)}
+.who .r2 i{height:10px;border-radius:999px;background:#4A433D;display:block}
+.who .r2 em{font-style:normal;font-size:13.5px}
+.who .r2.on{color:var(--text);font-weight:600}
+.who .r2.on i{background:var(--accent);height:14px}
+.who .r2.on em{color:var(--accent-text)}
+.who .leak{font-size:16px;color:var(--text);border-left:3px solid var(--accent);padding-left:16px;max-width:40ch;margin-top:20px}
+.who .funnel{display:flex;flex-direction:column;align-items:center;gap:6px}
+.who .fl{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--text);padding:16px 24px;clip-path:polygon(0 0,100% 0,92% 100%,8% 100%)}
+.who .fl b{font-family:var(--display);font-stretch:85%;font-weight:800;line-height:1}
+.who .fl span{font-size:14px;color:var(--text-2)}
+.who .fl1{width:100%;height:150px;background:#2A2724}.who .fl1 b{font-size:54px}
+.who .fl2{width:84%;height:120px;background:#3A332D}.who .fl2 b{font-size:40px}
+.who .fl3{width:68%;height:150px;background:var(--accent);clip-path:polygon(0 0,100% 0,88% 100%,12% 100%)}.who .fl3 b{font-size:54px;color:#161514}.who .fl3 span{color:#3A2312;font-weight:600}
+@media (max-width:900px){.who .two{grid-template-columns:1fr}.who .pgrid{grid-template-columns:1fr 1fr}}
+.two2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
+.risks{display:flex;flex-direction:column;gap:22px}
+.rl h3{margin-bottom:4px}.rl p{font-size:16px;margin:0}
+.mini3{display:flex;flex-direction:column;gap:10px}
+.mini3 div{background:var(--ground-2);border-radius:14px;padding:14px 16px;font-size:15px;color:var(--text-2)}
+.mini3 b{display:block;color:var(--text);font-weight:600}
+.frow{display:grid;gap:24px;margin-top:48px;align-items:start}
+.frow.f3{grid-template-columns:repeat(3,minmax(0,280px));justify-content:space-between}
+.frow.f4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.frow.f6{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.fph{position:relative}
+.fph img{width:100%;border-radius:20px}
+.pn{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:var(--accent);color:#161514;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(--ground)}
+.fcap{margin:14px 0 6px;font-family:var(--display);font-stretch:85%;font-weight:700;font-size:19px;color:var(--text)}
+.fnotes{margin:0;padding:0;list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:6px}
+.fnotes li{counter-increment:n;display:flex;gap:8px;font-size:14.5px;line-height:1.4;color:var(--text-2)}
+.fnotes li::before{content:counter(n);flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#161514;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.f6 .fcap{font-size:15px}.f6 .fnotes li{font-size:13px}
+.endf{padding:96px 0;border-top:1px solid var(--line)}
+.two2 .tw table{min-width:0;font-size:14px}
+.two2 .tw th,.two2 .tw td{padding:12px 10px 12px 0}
+@media (max-width:900px){.two2{grid-template-columns:1fr}.frow.f3,.frow.f4,.frow.f6{grid-template-columns:1fr 1fr}}
+.two2 .tw table{min-width:0;font-size:14px}
+.two2 .tw th,.two2 .tw td{padding:12px 10px 12px 0}
+.tl2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.tl2 li{font-size:16px;color:var(--text)}
+.tl2 li span{color:var(--text-2)}
+.qhero{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:72px;align-items:center;border-top:0;padding-top:clamp(64px,9vw,120px)}
+.qphoto{margin:0;max-width:380px;background:#F4F1EC;padding:12px 12px 14px;border-radius:6px;transform:rotate(-2deg);justify-self:center}
+.qphoto img{border-radius:3px;aspect-ratio:3/4;object-fit:cover;width:100%}
+.qtext{margin:0;font-family:var(--display);font-stretch:85%;font-weight:800;font-size:clamp(38px,4.8vw,68px);line-height:1.1;letter-spacing:-.02em;color:var(--text);max-width:18ch}
+.persp .r4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:40px}
+.r4c .app{margin-bottom:10px}
+.r4p{position:relative}
+.r4p img{width:100%;border-radius:18px;display:block}
+.r4co{position:absolute;left:var(--x);top:var(--y);bottom:-40px;width:0}
+.r4co::before{content:"";position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--ground)}
+.r4co i{position:absolute;left:-1px;top:0;bottom:0;border-left:2px dashed var(--accent)}
+.r4t{margin:48px 0 0;font-size:15px;line-height:1.45;color:var(--text)}
+.r4t b{display:block;color:var(--accent-text);font-weight:600;margin-bottom:2px}
+@media (max-width:900px){.qhero{grid-template-columns:1fr}.persp .r4{grid-template-columns:1fr 1fr}}
+.news2 .clip{background:#EDE6D6;padding:22px 22px 18px;border-radius:2px;transform:rotate(-1.5deg);box-shadow:0 1px 0 #d9d0bd,0 28px 50px -24px rgba(0,0,0,.75);position:relative;
+  background-image:repeating-linear-gradient(0deg,rgba(80,60,30,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(80,60,30,.03) 0 1px,transparent 1px 4px)}
+.news2 .clip::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;background:linear-gradient(90deg,rgba(0,0,0,.08),rgba(255,255,255,.35));pointer-events:none}
+.news2 .clip img{filter:grayscale(1) sepia(.25) contrast(1.08) brightness(.97);mix-blend-mode:multiply;border-radius:0}
+.news2 .clip figcaption{font-family:Georgia,"Times New Roman",serif;font-style:italic;color:#5A5142;border-top:1px solid #C9BFA9;padding-top:8px;margin-top:12px}
+.qtext .wm{display:inline-block;height:1.02em;width:auto;vertical-align:-.26em;margin-left:.04em}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+.foot p{margin:0;color:var(--text)}
+.socials{display:flex;gap:24px}
+.socials a{color:var(--text-2);text-decoration:none;font-weight:500;border-bottom:1px solid var(--line);padding-bottom:2px}
+.socials a:hover{color:var(--accent-text);border-color:var(--accent)}
+</style>
+</head>
+<body>
+<main class="page">
+
+<section class="slide qhero" id="top">
+  <figure class="qphoto"><img src="assets/photos/hand-search-upright.jpeg" alt="A phone searching gluten free on a food delivery app"></figure>
+  <blockquote class="qtext">“Every user who gives up and cooks instead is a lost customer for <img class="wm" src="assets/logos/swiggy-wordmark.svg" alt="Swiggy">.”</blockquote>
+</section>
+
+<section class="slide persp">
+  <h2>Look at your product from a new perspective</h2>
+  <p class="lead">Open Swiggy and Zomato as someone who needs food without gluten and lactose.</p>
+  <div class="r4"><div class="r4c"><div class="app"><img class="sw" src="assets/logos/swiggy.svg" alt="">Search</div><div class="r4p"><img src="assets/screens/search.jpeg" alt="Search"><span class="r4co" style="--x:55%;--y:41%"><i></i></span></div><p class="r4t"><b>Name match only</b>Shows dishes named "gluten free". I still open each one, and can't avoid both lactose and gluten.</p></div><div class="r4c"><div class="app"><img class="sw" src="assets/logos/swiggy.svg" alt="">EatRight</div><div class="r4p"><img src="assets/screens/eatright.jpeg" alt="EatRight"><span class="r4co" style="--x:22%;--y:50%"><i></i></span></div><p class="r4t"><b>Same story</b>Protein and calories, not allergens. Back to scrolling every dish.</p></div><div class="r4c"><div class="app"><img src="assets/logos/zomato.png" alt="">Dish page</div><div class="r4p"><img src="assets/screens/zomato-dish.jpeg" alt="Dish page"><span class="r4co" style="--x:62%;--y:80%"><i></i></span></div><p class="r4t"><b>One dish at a time</b>An AI guess lives on each dish. I'd have to open every item.</p></div><div class="r4c"><div class="app"><img src="assets/logos/zomato.png" alt="">Healthy Mode</div><div class="r4p"><img src="assets/screens/zomato-healthy.jpeg" alt="Healthy Mode"><span class="r4co" style="--x:30%;--y:63%"><i></i></span></div><p class="r4t"><b>Healthy, not safe</b>A health score. Nothing tells me what I can't eat.</p></div></div>
+</section>
+
+<section class="slide news2">
+  <div>
+    <div class="logos"><img class="sw" src="assets/logos/swiggy.svg" alt="Swiggy"><span class="x">×</span><span class="pp"><img src="assets/logos/parispanini.png" alt="">Paris<br>Panini</span></div>
+    <h2 class="n2h">A wrong label already cost ₹1 lakh</h2>
+    <p class="say">And now it's <em>Swiggy's problem too.</em></p>
+    <p>Swiggy said it was only the app. The court made it pay anyway.</p>
+    <p>Since July 2022, FSSAI has asked delivery apps to show allergens for restaurant food. The data should exist. Nobody lets you search with it.</p>
+    <p class="src">Sources: <a href="https://www.storyboard18.com/brand-marketing/bengaluru-vegan-woman-wins-%e2%82%b91-lakh-after-finding-prawn-in-%e2%82%b9145-sandwich-ordered-on-swiggy-84295.htm">Storyboard18</a>, <a href="https://thelogicalindian.com/bengaluru-woman-finds-prawn-in-vegan-sandwich-consumer-court-orders-swiggy-paris-panini-to-pay-%E2%82%B91-lakh-compensation/">The Logical Indian</a>, <a href="https://ssrana.in/articles/display-nutritional-information-e-commerce-food-business-operators/">S.S. Rana</a>.</p>
+  </div>
+  <figure class="clip"><a href="https://www.storyboard18.com/brand-marketing/bengaluru-vegan-woman-wins-%e2%82%b91-lakh-after-finding-prawn-in-%e2%82%b9145-sandwich-ordered-on-swiggy-84295.htm"><img src="assets/news/storyboard18-swiggy.png" alt="Storyboard18 article: Bengaluru vegan woman wins ₹1 lakh after finding prawn in ₹145 sandwich ordered on Swiggy"></a><figcaption>Storyboard18, 17 November 2025</figcaption></figure>
+</section>
+
+
+<section class="slide load" id="wrong">
+  <div>
+    <h2>More cognitive load, more pain</h2>
+    <p class="sub"><span>What's wrong?</span> You can't tell which dishes are safe without opening every one.</p>
+    <p>One miss can mean a reaction. So most people cook instead, or stick to dishes they've memorised.</p>
+    <p class="quote">Finding safe food is so hard that she ends up cooking, or not eating from outside.<span>A person with food allergies, paraphrased from my notes</span></p>
+  </div>
+  <div class="line-wrap" role="img" aria-label="Mental effort across one order: low for opening, searching and scanning, then 40 sharp spikes while opening each dish, then a drop at ordering or giving up.">
+    <svg viewBox="0 0 700 380">
+      <line x1="0" y1="320" x2="700" y2="320" stroke="#34302C" stroke-width="1"/>
+      <text class="lbl" x="0" y="20">More effort</text>
+      <polyline fill="none" stroke="#6B645D" stroke-width="3" stroke-linejoin="round" points="0,300 70,296 140,286 210,262"/>
+      <polyline id="saw" fill="none" stroke="#FC8019" stroke-width="3" stroke-linejoin="round" points=""/>
+      <polyline fill="none" stroke="#6B645D" stroke-width="3" stroke-linejoin="round" points="590,120 630,250 700,260"/>
+      <rect x="210" y="40" width="380" height="280" fill="#FC8019" fill-opacity=".07"/>
+      <text class="hotlbl" x="400" y="34" text-anchor="middle">× 40 dishes</text>
+      <line x1="70" y1="320" x2="70" y2="328" stroke="#6B645D"/><line x1="140" y1="320" x2="140" y2="328" stroke="#6B645D"/><line x1="210" y1="320" x2="210" y2="328" stroke="#6B645D"/><line x1="590" y1="320" x2="590" y2="328" stroke="#6B645D"/>
+      <text class="lbl" x="35" y="350" text-anchor="middle">Open</text>
+      <text class="lbl" x="105" y="350" text-anchor="middle">Search</text>
+      <text class="lbl" x="175" y="350" text-anchor="middle">Scan</text>
+      <text class="lbl" x="400" y="350" text-anchor="middle" style="fill:#FF9A45;font-weight:600">Open each dish, read every description</text>
+      <text class="lbl" x="645" y="350" text-anchor="middle">Order / give up</text>
+    </svg>
+    <p class="note">An illustration of effort, not measured.</p>
+  </div>
+</section>
+
+<section class="slide who">
+  <div class="two">
+    <div>
+      <h2>Who gets hurt most by a wrong dish?</h2>
+      <p class="lab">Four problems are stacked. I picked the one people hit first.</p>
+      <div class="pgrid">
+        <div class="pc on"><b>No allergen filter</b><span>Diners feel it every order</span></div>
+        <div class="pc"><b>Missing data</b><span>Restaurants haven't added allergens</span></div>
+        <div class="pc"><b>Messy data</b><span>"Gluten" ≠ "gluten" in search</span></div>
+        <div class="pc"><b>Legal risk</b><span>A wrong label cost ₹1 lakh</span></div>
+      </div>
+      <p class="lab" style="margin-top:44px">How bad a wrong dish is, by group</p>
+      <div class="rank2">
+        <div class="r2 on"><span>Food allergy</span><i style="width:100%"></i><em>a reaction</em></div>
+        <div class="r2"><span>Chronic condition</span><i style="width:55%"></i><em>flare-ups</em></div>
+        <div class="r2"><span>Lifestyle diet</span><i style="width:18%"></i><em>mild regret</em></div>
+      </div>
+    </div>
+    <div>
+      <div class="funnel">
+        <div class="fl fl1"><b>18.3M</b><span>order food on Swiggy each month</span></div>
+        <div class="fl fl2"><b>× 1.2%</b><span>of Indian adults have a food allergy</span></div>
+        <div class="fl fl3"><b>≈2.2 lakh</b><span>people a month need this</span></div>
+      </div>
+      <p class="src" style="margin-top:16px">1 lakh = 100,000. Sources: <a href="https://www.swiggy.com/corporate/wp-content/uploads/2026/05/Q4-FY2026-Shareholder-letter.pdf">Swiggy Q4 FY26</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/36825760/">PubMed</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide"><h2>Four ways to fix it, and why Swiggy</h2><div class="two2" style="margin-top:28px;align-items:start"><div><div class="tw"><table>
+<tr><th>Idea</th><th>Reach</th><th>Impact</th><th>Confidence</th><th>Effort</th><th>Score</th></tr>
+<tr class="win"><td>Filter on what restaurants declare</td><td class="n">4</td><td class="n">4</td><td class="n">3</td><td class="n">3</td><td class="score">16</td></tr>
+<tr><td>AI guesses allergens from menu text</td><td class="n">5</td><td class="n">2</td><td class="n">2</td><td class="n">2</td><td class="score">10</td></tr>
+<tr><td>Kitchen accepts or rejects each allergy order</td><td class="n">3</td><td class="n">5</td><td class="n">3</td><td class="n">5</td><td class="score">9</td></tr>
+<tr><td>Certified allergy-safe kitchens</td><td class="n">1</td><td class="n">5</td><td class="n">3</td><td class="n">4</td><td class="score">3.75</td></tr>
+</table></div><p class="src">Kitchen checks work like <a href="https://help.uber.com/en/merchants-and-restaurants/article/allergy-requests-faq?nodeId=91f59d2f-1600-4380-aef7-b61f0e93c19c">Uber Eats' allergy requests</a>.</p></div><div><h3>Why Swiggy can do this</h3><div class="mini3"><div><b>Menu form exists</b>Allergens are one more field.</div><div><b>Filter exists</b>Allergens are one more tab.</div><div><b>Law asks for the data</b>Make it useful, not a box ticked.</div></div></div></div><p class="src" style="margin-top:20px">Assuming: I build for diners, not restaurants. Swiggy shows what restaurants declare and doesn't test food. The menu form can take one more field. Success means orders first, revenue later.</p></section>
+
+<section class="slide" id="fix"><h2>The solution</h2><p class="lead">Set once, filter every search, handle the edges.</p><div class="frow f6"><div class="fcol"><div class="fph"><img src="assets/hifi/f4.png" alt="Profile"><span class="pn" style="left:16%;top:64%">1</span></div><p class="fcap">Set once</p><ol class="fnotes"><li>Pick allergens once</li></ol></div><div class="fcol"><div class="fph"><img src="assets/hifi/f1.png" alt="Filter"><span class="pn" style="left:12%;top:58%">1</span></div><p class="fcap">Already ticked</p><ol class="fnotes"><li>Ticked from profile</li></ol></div><div class="fcol"><div class="fph"><img src="assets/hifi/f2.png" alt="Results"><span class="pn" style="left:73%;top:21%">1</span></div><p class="fcap">Safe results</p><ol class="fnotes"><li>✕ for friends' orders</li></ol></div><div class="fcol"><div class="fph"><img src="assets/hifi/f6.png" alt="Sparse"><span class="pn" style="left:85%;top:70%">1</span></div><p class="fcap">Empty menu</p><ol class="fnotes"><li>Shows what's hidden</li></ol></div><div class="fcol"><div class="fph"><img src="assets/hifi/f3.png" alt="Dish"><span class="pn" style="left:37%;top:55%">1</span></div><p class="fcap">Dish page</p><ol class="fnotes"><li>Report wrong labels</li></ol></div><div class="fcol"><div class="fph"><img src="assets/hifi/f5.png" alt="Restaurant"><span class="pn" style="left:50%;top:57%">1</span></div><p class="fcap">Restaurant</p><ol class="fnotes"><li>Required checklist</li></ol></div></div></section>
+
+<section class="slide"><div class="two2"><div>
+<h2>How I'd know, and what could break</h2>
+<p class="say">More allergen searches end in an order, first try.</p>
+<p>Compared with a group without the filter. Target: +10 points, a placeholder until there's a baseline.</p>
+<p>Safety check: mismatch reports per 1,000 orders.</p>
+</div><div class="risks">
+<div class="rl"><h3>Risks, and the fix</h3><ul class="tl2"><li>Wrong box ticked <span>→ report link</span></li><li>Menu looks empty <span>→ show what's hidden</span></li><li>Field skipped <span>→ make it required</span></li><li>Shared kitchens <span>→ "may contain" note</span></li></ul></div>
+<div class="rl"><h3>Next</h3><ul class="tl2"><li>Collect real complaints online</li><li>Check how restaurants enter allergens</li><li>Confirm the FSSAI rule's scope</li><li>Test the screens with people</li></ul></div>
+<div class="rl"><h3>Cut on purpose</h3><ul class="tl2"><li>AI guesses</li><li>Allergen list on the dish page</li><li>A filter you can't turn off</li></ul></div>
+</div></div></section>
+
+<footer>
+  <div class="foot"><p>By Athulya</p><nav class="socials" aria-label="Athulya's profiles">
+<a href="https://www.linkedin.com/in/athulya-/">LinkedIn</a>
+<a href="https://x.com/Athulya___">X</a>
+<a href="https://www.behance.net/athulyar3">Behance</a>
+<a href="https://github.com/Athulya-cloud">GitHub</a>
+</nav></div>
+</footer>
+
+</main>
+<script>
+// draw 40 spikes for step 4 (x 210 to 590)
+(function(){var pts=["210,262"],w=380/40;for(var i=0;i<40;i++){var x=210+i*w;pts.push((x+w*0.5).toFixed(1)+",70");pts.push((x+w).toFixed(1)+",150");}pts[pts.length-1]="590,120";document.getElementById("saw").setAttribute("points",pts.join(" "));})();
+</script>
+</body>
+</html>
